@@ -6,6 +6,8 @@ For CognifyChallenge 2026 at the University of Illinois Urbana-Champaign, the Qw
 
 The organizers’ automated evaluation gave the submission a [composite score of 0.8091 with 98.50% coverage](#organizer-held-out-test-result). An earlier score of 0.826 on 50 development cases informed selection. The comprehension metric measures a reader model’s answers. Patient understanding and clinical utility were outside the evaluation.
 
+The submitted prompt joined absent findings with hyphens. In a separate experiment on 600 constructed notes, replacing spaces with double hyphens raised the rank correlation between differences in wording and differences in attributed features from 0.31 to 0.74. The words stayed the same. This experiment measured the lexical score alone.
+
 ## Overview
 
 For each case, the explanation agent received:
@@ -29,7 +31,7 @@ The final system used **Qwen2.5-7B-Instruct**, 4-bit inference, deterministic de
 
 **Composite = Grounding × (0.20 × Faithfulness + 0.60 × Comprehension + 0.20 × Sensitivity)**
 
-Comprehension measures a reader model's improvement in question answering when it receives the explanation instead of no explanation. The reader does not see the underlying record. This automated task carries weight 0.60 inside the parentheses. Human understanding was not measured.
+Qwen wrote the explanation. A separate reader model answered questions about the case without seeing the record or the attributions. Comprehension measures the gain over answering without an explanation and carries weight 0.60 inside the parentheses.
 
 ## Final Architecture
 
@@ -77,7 +79,7 @@ Development cases guided the choice of base model, examples, prompt and represen
 
 ### 1. Stable baseline
 
-The initial strong baseline achieved excellent grounding and attribution faithfulness but materially weaker reader comprehension.
+The baseline scored 1.000 for grounding, 0.969 for faithfulness and 0.758 for comprehension. The next comparison examined which facts were missing from the explanations.
 
 | Metric | Baseline development result |
 |---|---:|

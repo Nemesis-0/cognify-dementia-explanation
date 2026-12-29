@@ -311,13 +311,9 @@ The word sequences agree after reversing the separator change. The lexical score
 
 ## Reproducibility Notes
 
-The repository contains a public template of the submitted configuration, this methodology, and four byte-preserved **historical DEV-analysis scripts** in [`experiments/analysis/`](../experiments/analysis/). Their individual provenance and usage constraints are documented in [`analysis_code.md`](analysis_code.md).
+The [four exploratory scripts](analysis_code.md) check which facts appear in an explanation, count recorded and unresolved findings, and compare text representations. Some use the same development answers to select and assess fields. Those results describe the development cases alone.
 
-The scripts support parts of the research workflow rather than the complete submission pipeline: they analyze whether facts were structurally carried by a top-five explanation, count observed/absent/unresolved fields, and explore proxy trade-offs among note representations. Some probes use development answer keys and question baselines to rank field candidates **in-sample**; such scripts are exploratory, not independent or held-out validation. Their comprehension and lexical-sensitivity proxies are not equivalent to measured reader-model scores or organizer evaluation.
-
-The four historical scripts expect separately authorized development inputs under `experiments/devkit/cases/`. The [public template](../configs/submission_template.yaml) omits both worked examples. The original inference run used the organizer harness and the two-example prompt. The separate [paired lexical check](../experiments/separator_check.py) uses a local development kit. No organizer cohort, question bank or scorer is distributed here.
-
-Accordingly, the public code does **not** independently reproduce the real-generator development composite or organizer-held-out composite. Synthetic-screen findings, real-generator development results, and organizer-held-out results remain separate evidence categories.
+The scripts require authorized inputs under `experiments/devkit/cases/`. The [paired lexical experiment](../experiments/separator_check.py) also needs the distributed scorer. Neither runs the automated reader. The [public template](../configs/submission_template.yaml) omits the two worked examples. Reproducing the generation and held-out scores requires resources outside this repository.
 
 ---
 
