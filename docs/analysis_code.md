@@ -44,9 +44,15 @@ Outputs are printed diagnostics. The scripts do not generate a final submission 
 3. **Real Qwen development generation**: separately recorded 50-case development run; composite 0.826 with coverage 1.000.
 4. **Organizer-held-out evaluation**: organizer-reported composite 0.8091 with coverage 0.9850, not reproducible from public files alone.
 
-The original final submission configuration is [`configs/final_submission.yaml`](../configs/final_submission.yaml). Inference and organizer scoring depended on the separate, unmodified competition harness. Neither the original underlying classifier nor the official runner is claimed as an author-created implementation in this repository.
+## Configuration and scoring
 
-The two lexical probes use a local regular expression that can keep hyphenated letter sequences together. This describes the probes, not an independently verified implementation of the organizer's tokenizer. The competition brief (p. 2) describes reader-model scoring. The organizer FAQ (p. 5) describes the synthetic cohort. Neither statement resolves rights for reuse of individual examples.
+The [public template](../configs/submission_template.yaml) omits the two worked examples. Its model, sampling settings and prompt instructions match the submitted YAML. Each of the two example IDs occurs once in the 600-case development file. The organizer FAQ (p. 5) describes the synthetic cohort. The permission to use examples during the challenge does not by itself settle redistribution rights. The original two-example configuration has SHA-256 `a8005cb1621fc66d47514eebb66a2c386b2c38e120a0cf6dc03f058129dc4ed8`.
+
+The reported competition scores refer to the original two-example submission. The template alone cannot reproduce them.
+
+The regular expression in both historical lexical probes matches `TOKEN_RE` in the distributed `harness/score_submission.py`. It can keep hyphenated words together. The matching expression does not establish the exact version run on the organizer's private infrastructure. The competition brief (p. 2) describes the separate reader-model evaluation.
+
+For the [paired separator analysis](methodology_and_ablations.md#paired-separator-check), run `python3 -I -B experiments/separator_check.py /path/to/cognify-challenge` with a trusted, authorized copy of the distributed kit. The program checks file digests, imports the kit's scoring modules and reads `cases/cohort_dev.json`. It calls just the lexical sensitivity component and prints aggregates. It needs NumPy and SciPy, with no generation or reader calls. No test split or answer key is required.
 
 ## Byte-level source provenance
 
@@ -59,4 +65,4 @@ The following file sizes and SHA-256 hashes describe the **unmodified scripts** 
 | `absence_architecture_probe.py` | 6134 | `fb811cd4d2fcadb4951cc1a77ddeb8b3d437c6bb83515429fa6a4cf1a4e7752e` |
 | `absence_official_frontier_dedup.py` | 7995 | `01e49a10ec439e08e455c32953b514041be0022752323a6f25ad5d79659b9ed2` |
 
-**Scientific scope:** This project analyzes explanations of a competition-provided dementia-screening classifier, not diagnoses. Findings are not intended for clinical use. The complete development cohort and question files are excluded. The archived submission YAML includes two few-shot examples.
+**Scientific scope:** This project analyzes explanations of a competition-provided dementia-screening classifier, not diagnoses. Findings are not intended for clinical use. The complete development cohort and question files are excluded. The public template omits both worked examples.

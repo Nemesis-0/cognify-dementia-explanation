@@ -84,9 +84,9 @@ Qwen2.5-7B-Instruct
 Evidence-grounded explanation
 ```
 
-The archived submission contains two worked examples. The organizer FAQ describes the challenge patients as synthetic cases modeled on a real cohort. The complete case and question files are excluded. The archived examples illustrate the prompt format. The challenge description alone does not establish permission to reuse the examples.
+The scored prompt used two worked examples. Both case identifiers match the organizer’s synthetic development cohort. The public template retains the submitted model, generation settings and instructions and omits the two examples. The reported scores refer to the original two-example submission. [Configuration provenance](docs/analysis_code.md#configuration-and-scoring)
 
-[`configs/final_submission.yaml`](configs/final_submission.yaml)
+[Public prompt template](configs/submission_template.yaml)
 
 ---
 
@@ -163,7 +163,7 @@ The following synthetic screen combined the compact absence channel with extra a
 
 These synthetic screens were used to study information representation. They were not treated as substitutes for real-generator validation.
 
-The real Qwen development run without extra anchors scored **0.624** on sensitivity. The 0.677 above comes from a different representation and generation process. Their difference cannot isolate a tokenizer effect. Joining terms can change lexical overlap and make the note harder to read.
+The Qwen development run without additional anchors scored 0.624 for sensitivity. Its difference from the synthetic 0.677 combines changes in rendering, anchors and generation. In a separate [paired check on 600 constructed development notes](docs/methodology_and_ablations.md#paired-separator-check), changing only separators moved the lexical correlation from 0.3126 to 0.7403. This change measures lexical overlap. Readability and reader comprehension require separate tests.
 
 ---
 
@@ -244,7 +244,7 @@ The similarity between the final development benchmark and organizer-held-out ev
 
 Grounding, faithfulness, and sensitivity remained close to their development values, while comprehension showed a moderate decline.
 
-The development set was used for selection. Resampling those cases would not remove that selection effect. Aggregate test scores alone cannot support a paired case-level interval or identify the reason for every uncovered case.
+The development set informed selection. The distributed scoring code defines coverage as the share of expected cases with a usable note. Reported coverage of 0.9850 leaves 1.5% uncovered. The summary does not identify the failure modes or supply paired case-level results for an uncertainty interval.
 
 ---
 
@@ -284,11 +284,12 @@ The organizer-held-out evaluation subsequently showed performance close to the f
 cognify-dementia-explanation/
 ├── README.md
 ├── configs/
-│   └── final_submission.yaml
+│   └── submission_template.yaml
 ├── docs/
 │   ├── methodology_and_ablations.md
 │   └── analysis_code.md
 └── experiments/
+    ├── separator_check.py
     └── analysis/
         ├── comprehension_coverage.py
         ├── absence_compression.py
@@ -296,7 +297,7 @@ cognify-dementia-explanation/
         └── absence_official_frontier_dedup.py
 ```
 
-- [`configs/final_submission.yaml`](configs/final_submission.yaml): the original, byte-preserved final Qwen2.5-7B submission configuration, with inference settings, prompt instructions, and few-shot examples.
+- [`configs/submission_template.yaml`](configs/submission_template.yaml) preserves the inference settings and prompt instructions. The example list is empty.
 - [`docs/methodology_and_ablations.md`](docs/methodology_and_ablations.md): development design, failure analysis, ablations, final generator validation, and organizer-held-out results.
 - [`experiments/analysis/`](experiments/analysis/): four **original historical DEV-analysis scripts** for structural comprehension coverage, absent/present/unresolved field counts, and exploratory representation trade-offs.
 - [`docs/analysis_code.md`](docs/analysis_code.md): script-by-script provenance, input requirements, run instructions, and scientific limitations.

@@ -223,7 +223,7 @@ A synthetic screen with additional top-driver anchors achieved approximately:
 
 Additional experiments suggested that the extra top-driver anchors were not necessary for most of the improvement. Removing them reduced complexity and decreased the risk of corrupting exact field names.
 
-The 0.677 sensitivity estimate belongs to the anchored synthetic screen. The final Qwen run used no extra anchors and obtained 0.624 in development. Estimating a punctuation effect would require paired notes differing only in separators and the same official scorer. Hyphenation can affect both lexical overlap and readability.
+The 0.677 estimate belongs to the anchored synthetic screen. The final Qwen run used no extra anchors and obtained 0.624 in development. Both the representation and the generation process changed. The later [paired check](#paired-separator-check) isolates one change on a separate set of constructed notes.
 
 The final design therefore retained only:
 
@@ -363,13 +363,26 @@ The organizer-held-out results subsequently showed that this frozen system maint
 
 ---
 
+## Paired separator check
+
+This follow-up uses 600 **constructed** development notes. Each begins with the model output and the first five attribution fields and directions. From each record paragraph containing `Reported absent:`, take the suffix and extract lowercase alphabetic runs of at least two letters. Keep the same words in the same order. Join them once with spaces and once with double hyphens. Both versions passed the kit's 200-word cap without truncation.
+
+The [experiment](../experiments/separator_check.py) calls `sensitivity` in the distributed development scorer. It compares cosine distances between TF–IDF note vectors with Jaccard distances between the sets of top-five fields. For each representation, TF–IDF weights are fitted across all 600 notes. The same case pairs enter each rank correlation.
+
+| Pair set | Spaces | Double hyphens | Difference |
+|---|---:|---:|---:|
+| 20,000 pairs, default seed 20260808 | 0.3126 | 0.7403 | +0.4277 |
+| All 179,700 unordered pairs | 0.3085 | 0.7368 | +0.4283 |
+
+The word sequences agree after reversing the separator change. The lexical scorer can treat a long hyphenated sequence as a single feature. The result shows how formatting changes the metric on these constructed texts. It cannot decompose the Qwen score, establish better explanations or measure a change in the competition composite. Pairs share cases and are dependent.
+
 ## Reproducibility Notes
 
-The repository contains the author's exact final submitted configuration, this methodology, and four byte-preserved **historical DEV-analysis scripts** in [`experiments/analysis/`](../experiments/analysis/). Their individual provenance and usage constraints are documented in [`analysis_code.md`](analysis_code.md).
+The repository contains a public template of the submitted configuration, this methodology, and four byte-preserved **historical DEV-analysis scripts** in [`experiments/analysis/`](../experiments/analysis/). Their individual provenance and usage constraints are documented in [`analysis_code.md`](analysis_code.md).
 
 The scripts support parts of the research workflow rather than the complete submission pipeline: they analyze whether facts were structurally carried by a top-five explanation, count observed/absent/unresolved fields, and explore proxy trade-offs among note representations. Some probes use development answer keys and question baselines to rank field candidates **in-sample**; such scripts are exploratory, not independent or held-out validation. Their comprehension and lexical-sensitivity proxies are not equivalent to measured reader-model scores or organizer evaluation.
 
-The scripts expect separately authorized organizer **development** inputs at `experiments/devkit/cases/cohort_dev.json` and `experiments/devkit/cases/questions_dev.json`, which are not published here. The official organizer harness, full execution environment, and competition test cases are also not redistributed. The final inference procedure is specified by [`configs/final_submission.yaml`](../configs/final_submission.yaml) and was executed using that separate organizer harness; it is not implemented by the four analysis scripts.
+The four historical scripts expect separately authorized development inputs under `experiments/devkit/cases/`. The [public template](../configs/submission_template.yaml) omits both worked examples. The original inference run used the organizer harness and the two-example prompt. The separate [paired lexical check](../experiments/separator_check.py) uses a local development kit. No organizer cohort, question bank or scorer is distributed here.
 
 Accordingly, the public code does **not** independently reproduce the real-generator development composite or organizer-held-out composite. Synthetic-screen findings, real-generator development results, and organizer-held-out results remain separate evidence categories.
 
