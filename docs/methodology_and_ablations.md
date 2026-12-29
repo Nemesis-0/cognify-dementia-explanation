@@ -349,9 +349,9 @@ The largest improvement came from identifying a specific failure mode — omitte
 
 Several offline transformations achieved higher synthetic scores than the final system but required operations that the constrained generator could not reliably perform.
 
-Deployment reliability was therefore treated as part of model quality rather than as a separate engineering concern.
+I evaluated whether the required generator could produce usable notes within the competition's memory and output limits.
 
-### 5. The final architecture favored simplicity and deployment reliability
+### 5. A compact prompt was easier to run under the competition limits
 
 Although development explored increasingly structured representations, the final system returned to a relatively simple design:
 

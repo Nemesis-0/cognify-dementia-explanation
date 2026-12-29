@@ -1,18 +1,14 @@
-# Interpretable AI for Dementia Screening
+# Explaining a dementia screening model
 
-An evidence-grounded LLM explanation system for translating machine-learning predictions and feature attributions into concise, patient-specific explanations.
+Can a short explanation tell a reader which findings were explicitly absent without confusing them with findings the record never mentioned?
 
-Developed for **CognifyChallenge 2026**, a multidisciplinary AI competition hosted in conjunction with the Midwest Healthcare Conference at the University of Illinois Urbana-Champaign.
+For **CognifyChallenge 2026** at the University of Illinois Urbana-Champaign, I used Qwen2.5-7B-Instruct to explain a fixed LightGBM classifier. Each note combined the five leading feature attributions with a short list of documented absences.
 
----
+**Organizer evaluation.** The submitted system scored [0.8091 with 98.50% coverage](#organizer-held-out-test-result). The earlier 50-case development score of 0.826 informed selection. Comprehension measured a reader model’s answers. The competition did not measure patient understanding or clinical utility.
 
-**Organizer-held-out result** · Composite **0.8091** with **0.9850** coverage. The 50-case development composite of 0.826 informed model and prompt selection. The organizer evaluation provides the separate test of the submitted configuration.
+**What the lexical metric picks up.** In a [paired experiment on 600 constructed development notes](docs/methodology_and_ablations.md#paired-separator-check), replacing spaces with double hyphens in one part of each note changed a correlation from 0.3126 to 0.7403 across 20,000 sampled pairs. The effect persisted over all 179,700 pairs. Pairs share cases, and the words convey the same information.
 
 ## Overview
-
-The underlying model was a LightGBM classifier for dementia screening. Rather than retraining or replacing the classifier, this project focused on a different question:
-
-> **How can a language model faithfully communicate why a predictive model made a decision while remaining grounded in the available patient record?**
 
 For each case, the explanation agent received:
 
@@ -31,26 +27,11 @@ The final system used **Qwen2.5-7B-Instruct**, 4-bit inference, deterministic de
 
 ---
 
-## Why This Was a Challenging Explanation Problem
-
-A useful explanation had to satisfy several objectives simultaneously.
-
-It needed to be:
-
-- **grounded** in evidence actually present in the patient record,
-- **faithful** to the fitted model's feature attributions,
-- informative enough for the evaluation reader model to answer case questions, and
-- different across patients in ways that reflected differences in the model's underlying evidence.
-
-The official evaluation combined these objectives as:
+## How the score works
 
 **Composite = Grounding × (0.20 × Faithfulness + 0.60 × Comprehension + 0.20 × Sensitivity)**
 
 Comprehension measures a reader model's improvement in question answering when it receives the explanation instead of no explanation. The reader does not see the underlying record. This automated task carries weight 0.60 inside the parentheses. Human understanding was not measured.
-
-For example, adding more patient information could improve reader comprehension while simultaneously introducing lexical variation that reduced sensitivity. The goal was therefore not simply to produce longer or more fluent explanations, but to determine **which information should be transmitted and how it should be represented**.
-
----
 
 ## Final Architecture
 
@@ -92,22 +73,7 @@ The scored prompt used two worked examples. Both case identifiers match the orga
 
 ## Validation Strategy
 
-A major focus of the project was preventing development results from becoming a substitute for genuine generalization.
-
-Model, prompt, few-shot, and representation decisions were made using development data rather than competition test outcomes.
-
-The workflow used several safeguards:
-
-- **Development-only model selection:** competition test outcomes were not used for prompt or architecture selection.
-- **Frozen development subsets:** important comparisons were performed on deterministic subsets selected before generation.
-- **Paired evaluation:** competing representations were compared on the same cases whenever possible.
-- **Failure-mode analysis:** question-level errors were examined rather than relying only on aggregate scores.
-- **Hard stopping rules:** architectures that damaged grounding, exceeded the deployment constraint, or became operationally unstable were terminated instead of repeatedly tuned.
-- **Real-generator confirmation:** promising synthetic representations were not accepted until the actual constrained LLM could reproduce them reliably.
-
-Once a development subset had been inspected and used to motivate a design change, it was treated as development data rather than as fresh validation.
-
----
+I selected the base model, examples, prompt and representation on development cases. I compared alternatives on the same cases when possible, then tested whether the generator could reliably produce the intended representation under the competition limits. Reusing cases for error analysis makes these results exploratory.
 
 ## From Error Analysis to the Final Representation
 
@@ -129,7 +95,7 @@ Question-level error analysis showed that an important source of comprehension f
 
 Many of these findings were available in the record but were not among the classifier's top five attributed drivers. A purely attribution-centered explanation therefore omitted information that could still matter to a downstream reader.
 
-### 3. Naïve solution: transmit broad absence information
+### 3. Transmitting a longer list of absent findings
 
 Adding broad absence information substantially improved comprehension, but the additional patient-specific vocabulary caused sensitivity to deteriorate.
 
@@ -182,42 +148,11 @@ The final architecture was evaluated using actual Qwen2.5-7B generation on a 50-
 
 All **50/50 cases produced usable outputs**.
 
-Relative to the baseline:
-
-- grounding remained essentially perfect,
-- faithfulness did not decline,
-- sensitivity remained near the baseline level, and
-- comprehension increased materially.
-
-This represented a favorable multi-objective trade-off: the primary comprehension weakness improved without materially sacrificing the system's strongest dimensions.
-
-The architecture was then frozen for final submission.
-
----
+On the development cases the automated comprehension component increased from 0.758 to 0.844. I froze the two-example prompt and model for the submission.
 
 ## Base-Model Stress Test
 
-A late-stage model comparison tested **Qwen3-8B** using the same frozen explanation architecture.
-
-The goal was deliberately narrow:
-
-> Could a newer base model execute the already-developed system more reliably without model-specific prompt tuning?
-
-Qwen3-8B successfully loaded under the available hardware configuration and produced structured outputs.
-
-However, stress testing revealed a systematic failure mode: findings that were **not recorded**, and in some cases findings that were explicitly **present**, were incorrectly placed in the absence channel.
-
-At least five of eight stress cases exhibited false-absence behavior, and one case also contained a driver-grounding contradiction.
-
-Because this comparison was intended to test the base model rather than reopen model-specific prompt optimization, the challenger was terminated according to the pre-specified stopping rule.
-
-This reinforced an important lesson:
-
-> **Greater general language-model capability does not necessarily imply better performance on a constrained evidence-transmission task.**
-
-For this application, predictable extraction and conservative evidence handling were more important than additional generative flexibility.
-
----
+With the same prompt and no model-specific tuning, Qwen3-8B treated unrecorded or present findings as absent in at least five of eight selected stress cases. One output also contradicted a driver. I kept Qwen2.5 for submission. Eight selected cases cannot establish a general ranking of the two models.
 
 ## Organizer-Held-Out Test Result
 
@@ -232,49 +167,9 @@ The frozen system was subsequently evaluated by the competition organizers on he
 | Sensitivity | **0.6248** |
 | Coverage | **0.9850** |
 
-The similarity between the final development benchmark and organizer-held-out evaluation was particularly informative:
-
-| Metric | Development | Held-out test |
-|---|---:|---:|
-| Grounding | 1.000 | 0.999 |
-| Faithfulness | 0.976 | 0.967 |
-| Comprehension | 0.844 | 0.820 |
-| Sensitivity | 0.624 | 0.625 |
-| Composite | 0.826 | 0.809 |
-
-Grounding, faithfulness, and sensitivity remained close to their development values, while comprehension showed a moderate decline.
+Run `python3 -B experiments/check_scores.py` to check the arithmetic and all four original script hashes offline. The displayed components give approximately 0.809148. Their rounding leaves a small range of possible values for the original composite.
 
 The development set informed selection. The distributed scoring code defines coverage as the share of expected cases with a usable note. Reported coverage of 0.9850 leaves 1.5% uncovered. The summary does not identify the failure modes or supply paired case-level results for an uncertainty interval.
-
----
-
-## Key Methodological Lessons
-
-### Explanation quality is multidimensional
-
-A model explanation can be highly grounded and faithful while still failing to transmit enough information for a downstream reader.
-
-### Error analysis can matter more than aggregate optimization
-
-The largest improvement came from identifying a specific information bottleneck — omitted absent findings — rather than repeatedly rewriting the prompt.
-
-### Information representation matters
-
-Adding useful information did not automatically improve the overall system. The lexical form used to encode that information changed another evaluation dimension.
-
-### Synthetic improvements must survive deployment
-
-Several offline transformations achieved stronger synthetic scores than the final system but required operations that the constrained generator could not reliably perform.
-
-Operational reliability was therefore treated as part of model quality.
-
-### The final architecture favored simplicity and deployment reliability
-
-Development explored several increasingly structured representations, but the final system returned to a comparatively simple design.
-
-It preserved the stable attribution-explanation core, added only the additional information channel required to address the dominant comprehension weakness, and avoided formatting tasks that increased generator failure risk.
-
-The organizer-held-out evaluation subsequently showed performance close to the final development benchmark.
 
 ---
 
@@ -289,6 +184,7 @@ cognify-dementia-explanation/
 │   ├── methodology_and_ablations.md
 │   └── analysis_code.md
 └── experiments/
+    ├── check_scores.py
     ├── separator_check.py
     └── analysis/
         ├── comprehension_coverage.py
@@ -306,46 +202,13 @@ cognify-dementia-explanation/
 
 ## Reproducibility and Data Availability
 
-The four analysis scripts are preserved as historical research artifacts, **not** presented as an end-to-end final inference pipeline. They read organizer-provided **development** cohort and question JSON files under `experiments/devkit/cases/`; those inputs are **not distributed** here. The unchanged official organizer harness, full GPU execution environment, and competition test cases are also not redistributed.
+The offline check uses the displayed scores and file hashes. The [paired separator experiment](experiments/separator_check.py) needs an authorized development kit. The four original probes use development records and questions to study coverage and lexical variation. See [inputs and limitations](docs/analysis_code.md).
 
-The analysis scripts use structural-coverage heuristics, baseline-informed comprehension proxies, and lexical-sensitivity proxies where explicitly labeled. They do **not** independently reproduce the official held-out composite or the real-generator 50-case result; those results are reported separately from organizer-side evaluation and frozen development generation, respectively.
-
-See [analysis code and provenance](docs/analysis_code.md) for the original script hashes, assumptions, and the command-line entry points available **only when authorized development inputs are provided separately**. No private dataset or held-out test records are needed to browse this repository.
-
----
-
-## Technical Summary
-
-| Component | Final choice |
-|---|---|
-| Base model | Qwen2.5-7B-Instruct |
-| Quantization | 4-bit |
-| Decoding | Deterministic |
-| Few-shot examples | 2 |
-| Model evidence | Top 5 feature attributions |
-| Explanation strategy | Grounded attribution explanation + compact explicit-absence channel |
-| GPU constraint | <16 GB VRAM |
-| Development composite | **0.826** |
-| Organizer-held-out composite | **0.8091** |
-
----
+The public template omits both worked examples. The competition harness, case records and private test set are unavailable here, so the repository cannot regenerate the submitted explanations or validate the organizers’ scoring run independently.
 
 ## Scope and Disclaimer
 
-This project was developed for an educational AI competition using competition-provided data and evaluation procedures.
-
-The system explains the reasoning of an existing dementia-screening classifier; it does **not** independently diagnose dementia and is **not intended for clinical use**.
-
-The project should be interpreted as a study in:
-
-- interpretable machine learning,
-- evidence-grounded language generation,
-- model evaluation,
-- validation design,
-- information representation, and
-- reliable LLM inference under computational constraints.
-
----
+This educational project explains a classifier’s output. It has no independent diagnostic role and is unsuitable for clinical use.
 
 ## Author
 
