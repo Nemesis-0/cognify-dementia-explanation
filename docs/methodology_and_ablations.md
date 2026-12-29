@@ -120,33 +120,21 @@ On a 50-case development benchmark, this system achieved approximately:
 | Sensitivity | 0.618 |
 | Composite | 0.772 |
 
-The baseline was highly reliable on grounding and attribution fidelity, but comprehension was materially lower than the other components.
-
-This motivated a focused analysis of what information the generated note failed to transmit.
+The baseline scored 0.758 on comprehension, below grounding (1.000) and faithfulness (0.969) but above sensitivity (0.618). Comprehension carried 60% of the weighted sum, so the error analysis focused on the reader’s incorrect answers.
 
 ---
 
 ## Identifying the Comprehension Bottleneck
 
-Question-level error analysis showed that an important source of comprehension failure involved **explicitly absent findings**.
+Some questions asked about findings explicitly recorded as absent. The record or citable fields often supplied the answer even when the finding fell outside the top five attributions. An explanation limited to those five drivers could omit the answer.
 
-For many absence-related questions, the relevant information was available in the patient record but was not among the model's top five attributions. Because the baseline note concentrated almost entirely on the top model drivers, this broader record information was often omitted.
-
-Development error analysis indicated that many absence-question answers were supported by the record or citable fields but were not represented among the top model attributions.
-
-This revealed a structural mismatch:
-
-> The top-five attribution channel was sufficient for model faithfulness, but not for transmitting all record information needed for reader comprehension.
-
-The resulting hypothesis was that the explanation required a second, compact **record-state channel** in addition to the attribution channel.
+The first experiment tested whether a separate list of findings would help the reader answer these questions.
 
 ---
 
 ## Ablation 1: Adding Full Absence Information
 
-The first experiment appended explicit absent or zero-valued findings to the baseline note.
-
-This substantially improved reader comprehension:
+The synthetic screen appended explicitly absent findings and fields recorded as zero to the baseline note. A numeric zero can have different meanings across fields. The analysis treated missing entries separately.
 
 | Metric | Baseline | Full-absence synthetic screen |
 |---|---:|---:|
@@ -156,15 +144,7 @@ This substantially improved reader comprehension:
 | Sensitivity | 0.618 | 0.408 |
 | Composite | 0.772 | 0.821 |
 
-The experiment confirmed that absence information carried substantial value for comprehension.
-
-However, sensitivity deteriorated sharply.
-
-The reason was representational rather than informational. A conventional English list introduced many patient-specific words into each note. Under the lexical similarity component of the sensitivity scorer, those additional terms created large amounts of variation unrelated to differences in the model's top evidence.
-
-This experiment established the central design problem:
-
-> The system needed to transmit broader patient-state information to the reader without allowing that information to dominate the lexical geometry used for sensitivity scoring.
+Comprehension rose from 0.758 to 0.909 and sensitivity fell from 0.618 to 0.408. One possible explanation is that the added vocabulary increased lexical differences between notes with similar top drivers. The comparison changed both the content and the wording, so it could not isolate that effect.
 
 ---
 
@@ -184,15 +164,7 @@ One synthetic development screen achieved approximately:
 | Sensitivity | 0.642 |
 | Composite | 0.874 |
 
-This provided evidence that comprehension and sensitivity were not inherently incompatible.
-
-However, the representation required the generator to perform a large multi-field lookup, recoding, and formatting task. Under the 16 GB deployment constraint, the resulting prompts were longer and real Qwen generation became unstable or exceeded memory limits in some configurations.
-
-This distinction became important throughout the project:
-
-> A strong offline representation is not useful if the required generator cannot execute it reliably under the deployment constraint.
-
-The fixed-state architecture was therefore treated as an informative upper-bound experiment rather than as a deployable final system.
+The structured notes scored above the baseline on both comprehension and sensitivity in the synthetic screen. Generating them required looking up, recoding and formatting many fields. With a 16 GB memory limit, some Qwen configurations ran out of memory or produced inconsistent formats. The next experiment used a simpler format.
 
 ---
 
@@ -221,14 +193,14 @@ A synthetic screen with additional top-driver anchors achieved approximately:
 | Sensitivity | 0.677 |
 | Composite | 0.880 |
 
-Additional experiments suggested that the extra top-driver anchors were not necessary for most of the improvement. Removing them reduced complexity and decreased the risk of corrupting exact field names.
+The final prompt omitted the extra anchors to simplify copying the original field names.
 
 The 0.677 estimate belongs to the anchored synthetic screen. The final Qwen run used no extra anchors and obtained 0.624 in development. Both the representation and the generation process changed. The later [paired check](#paired-separator-check) isolates one change on a separate set of constructed notes.
 
 The final design therefore retained only:
 
 - the original stable top-five explanation architecture, and
-- one compact absence channel derived from explicitly reported absent findings.
+- a compact list of findings explicitly recorded as absent and fields with a recorded zero.
 
 This was substantially simpler than the earlier fixed-state representation.
 
@@ -253,18 +225,11 @@ The result was:
 
 All 50 cases produced usable outputs.
 
-Relative to the baseline:
-
-- grounding remained essentially perfect,
-- faithfulness did not decline,
-- sensitivity remained near the baseline level, and
-- comprehension increased materially.
-
-This represented a favorable multi-objective trade-off: the primary comprehension weakness improved without materially sacrificing the system's strongest dimensions.
+On these 50 cases, comprehension rose from 0.758 to 0.844. Grounding stayed at 1.000, faithfulness rose from 0.969 to 0.976 and sensitivity changed from 0.618 to 0.624.
 
 The final architecture was therefore frozen as:
 
-> **Qwen2.5-7B + 4-bit inference + two few-shot examples + five model attributions + compact explicit-absence channel**
+> **Qwen2.5-7B + 4-bit inference + two few-shot examples + five model attributions + compact list of absent findings and recorded zeros**
 
 No additional representation changes were introduced after the final architecture was selected.
 
@@ -282,17 +247,13 @@ The challenger could:
 - produce valid JSON, and
 - often copy the main attribution drivers correctly.
 
-However, on a small stress-oriented development screen, it systematically made a type of error that was especially harmful for this task: it placed findings that were **not recorded**, and in some cases findings that were explicitly **present**, into the absence channel.
+On selected stress cases, Qwen3 sometimes listed unrecorded or explicitly present findings as absent.
 
 At least five of eight stress cases exhibited false-absence behavior, and one case also contained a driver-grounding contradiction.
 
 Because the comparison was intended to test only the base model rather than retune the architecture for the challenger, the Qwen3 branch was terminated according to the pre-specified stopping rule.
 
-This experiment reinforced an important property of the task:
-
-> General language-model capability was less important than conservative, mechanical fidelity to the distinction between observed, absent, and unrecorded evidence.
-
-Qwen2.5-7B was therefore retained for the final submission.
+The submission retained Qwen2.5-7B. The eight selected cases identify a failure mode under this prompt. A broader comparison would require a representative sample and separate tuning for each model.
 
 ---
 
@@ -323,43 +284,15 @@ The most informative aspect of the held-out evaluation was the consistency betwe
 
 Grounding, faithfulness, and sensitivity remained close to their development values, while comprehension showed a moderate decline.
 
-The relatively small shift between the final development benchmark and organizer-held-out evaluation provided external evidence that the selected representation was not narrowly specific to the development cases.
+The selected system scored 0.826 on the development cases used for selection and 0.8091 on the organizers’ held-out cases. The available held-out results contain no comparison between formats.
 
 ---
 
 ## Main Findings
 
-The project produced several methodological lessons.
-
-### 1. Explanation quality is multi-dimensional
-
-A note can be highly grounded and faithful to a predictive model while still failing to transmit enough information for a downstream reader.
-
-### 2. More information is not automatically better
-
-Adding record-supported information improved comprehension, but a naïve representation damaged another evaluation objective.
-
-The representation of information mattered almost as much as the information itself.
-
-### 3. Error analysis was more informative than aggregate optimization
-
-The largest improvement came from identifying a specific failure mode — omitted absent findings — rather than broadly modifying the prompt.
-
-### 4. Synthetic upper bounds and deployable systems must be separated
-
-Several offline transformations achieved higher synthetic scores than the final system but required operations that the constrained generator could not reliably perform.
-
-Generation tests checked whether the required model could produce usable notes within the competition's memory and output limits.
-
-### 5. A compact prompt was easier to run under the competition limits
-
-Although development explored increasingly structured representations, the final system returned to a relatively simple design:
-
-- preserve the stable attribution explanation,
-- add only the information channel that addressed the identified comprehension bottleneck, and
-- avoid additional formatting tasks that increased generator failure risk.
-
-The organizer-held-out results subsequently showed that this frozen system maintained performance close to the final development benchmark.
+- **Evidence selection.** The five leading attributions explained the classifier’s output. Some questions required additional findings recorded elsewhere in the case.
+- **Representation.** A longer list improved automated comprehension in a synthetic comparison, while the sensitivity score fell. The paired experiment below examines the effect of separators with the words held fixed.
+- **Generation.** The structured and anchored variants scored well on constructed notes. The compact prompt without extra anchors produced usable outputs on all 50 development cases within the competition limits.
 
 ---
 
@@ -399,7 +332,7 @@ Decoding:            deterministic
 Few-shot examples:   2
 Model attributions:  top 5
 Explanation:         verdict + model probability + confidence +
-                     five attributed drivers + compact explicit-absence channel
+                     five attributed drivers + list of absent findings and zeros
 ```
 
 The final system achieved a **0.8091 composite score on organizer-held-out test data**, with **0.9988 grounding**, **0.9673 attribution faithfulness**, **0.8195 comprehension**, **0.6248 sensitivity**, and **0.9850 coverage**.

@@ -1,12 +1,10 @@
 # Explaining a dementia screening model
 
-**Can a reader model tell which findings a clinical record explicitly rules out and which it never mentions?**
+**How does including documented absences in a screening explanation affect an automated reader’s answers?**
 
-For CognifyChallenge 2026 at the University of Illinois Urbana-Champaign, the Qwen2.5-7B-Instruct language model generated explanations for a fixed LightGBM classifier. Each explanation combined the five leading feature attributions with findings explicitly documented as absent.
+For CognifyChallenge 2026 at the University of Illinois Urbana-Champaign, the Qwen2.5-7B-Instruct language model generated explanations for a fixed LightGBM classifier. The prompt asked for the five leading feature attributions, findings explicitly recorded as absent and fields with a recorded value of zero. The meaning of zero depends on the field. The instructions excluded unrecorded findings.
 
 The organizers’ automated evaluation gave the submission a [composite score of 0.8091 with 98.50% coverage](#organizer-held-out-test-result). An earlier score of 0.826 on 50 development cases informed selection. The comprehension metric measures a reader model’s answers. Patient understanding and clinical utility were outside the evaluation.
-
-[Representation experiments](#from-error-analysis-to-the-final-representation) · [Sensitivity to punctuation](docs/methodology_and_ablations.md#paired-separator-check) · [Check the scores](experiments/check_scores.py)
 
 ## Overview
 
@@ -35,14 +33,14 @@ Comprehension measures a reader model's improvement in question answering when i
 
 ## Final Architecture
 
-The final system retained a simple and conservative core:
+The submitted prompt specified the following requirements.
 
 - exact top-five attribution drivers,
 - exact attribution directions,
 - record-supported values only,
 - model probability and confidence information,
 - concise natural-language explanation, and
-- a compact channel for explicitly absent findings.
+- a compact list of documented absences and recorded zeros.
 
 Conceptually:
 
@@ -59,7 +57,7 @@ Qwen2.5-7B-Instruct
       ├── Prediction summary
       ├── Five attributed drivers
       ├── Record-grounded values
-      └── Compact explicit-absence information
+      └── Documented absences and recorded zeros
       │
       ▼
 Evidence-grounded explanation
@@ -91,13 +89,11 @@ The initial strong baseline achieved excellent grounding and attribution faithfu
 
 ### 2. Identifying the missing information
 
-Question-level error analysis showed that an important source of comprehension failure involved **findings explicitly reported as absent in the record**.
-
-Many of these findings were available in the record but were not among the classifier's top five attributed drivers. A purely attribution-centered explanation therefore omitted information that could still matter to a downstream reader.
+Some questions asked about findings the record explicitly ruled out. The baseline explanation often omitted these findings when they fell outside the classifier’s five leading attributions.
 
 ### 3. Transmitting a longer list of absent findings
 
-Adding broad absence information substantially improved comprehension, but the additional patient-specific vocabulary caused sensitivity to deteriorate.
+In a synthetic comparison, appending a longer list of absent findings and recorded zeros raised the comprehension score from 0.758 to 0.909 and lowered sensitivity from 0.618 to 0.408.
 
 | Metric | Full-absence synthetic screen |
 |---|---:|
@@ -107,7 +103,7 @@ Adding broad absence information substantially improved comprehension, but the a
 | Sensitivity | 0.408 |
 | Composite | 0.821 |
 
-This demonstrated that the **information itself was useful**, but its representation was not.
+Both the content and the wording changed. The next experiments tested shorter ways to convey the same information.
 
 ### 4. Representation redesign
 
@@ -115,7 +111,7 @@ Several structured alternatives were tested to separate semantic information fro
 
 A structured state representation reached a synthetic composite of approximately **0.874**, but proved too difficult for the constrained generator to execute reliably.
 
-A more compact representation was then tested in which explicit absent findings were transmitted as a hyphen-connected sequence while the original attribution explanation remained unchanged.
+The compact version kept the original attribution explanation and joined the added findings with hyphens.
 
 The following synthetic screen combined the compact absence channel with extra anchors for the top drivers. The submitted prompt omitted those extra anchors.
 
@@ -193,16 +189,11 @@ cognify-dementia-explanation/
         └── absence_official_frontier_dedup.py
 ```
 
-- [`configs/submission_template.yaml`](configs/submission_template.yaml) preserves the inference settings and prompt instructions. The example list is empty.
-- [`docs/methodology_and_ablations.md`](docs/methodology_and_ablations.md): development design, failure analysis, ablations, final generator validation, and organizer-held-out results.
-- [`experiments/analysis/`](experiments/analysis/): four **original historical DEV-analysis scripts** for structural comprehension coverage, absent/present/unresolved field counts, and exploratory representation trade-offs.
-- [`docs/analysis_code.md`](docs/analysis_code.md): script-by-script provenance, input requirements, run instructions, and scientific limitations.
-
 ---
 
 ## Reproducibility and Data Availability
 
-The offline check uses the displayed scores and file hashes. The [paired separator experiment](experiments/separator_check.py) needs an authorized development kit. The four original probes use development records and questions to study coverage and lexical variation. See [inputs and limitations](docs/analysis_code.md).
+The offline check uses the displayed scores and file hashes. Running the paired check in `experiments/separator_check.py` requires an authorized development kit. The four original probes use development records and questions to study coverage and lexical variation. See [inputs and limitations](docs/analysis_code.md).
 
 The public template omits both worked examples. The competition harness, case records and private test set are unavailable here, so the repository cannot regenerate the submitted explanations or validate the organizers’ scoring run independently.
 
