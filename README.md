@@ -1,12 +1,12 @@
 # Explaining a dementia screening model
 
-Can a short explanation tell a reader which findings were explicitly absent without confusing them with findings the record never mentioned?
+**Can a reader model tell which findings a clinical record explicitly rules out and which it never mentions?**
 
-The **CognifyChallenge 2026** submission at the University of Illinois Urbana-Champaign used Qwen2.5-7B-Instruct to explain predictions from a fixed LightGBM classifier. Each note combined the five leading feature attributions with a short list of documented absences.
+For CognifyChallenge 2026 at the University of Illinois Urbana-Champaign, the Qwen2.5-7B-Instruct language model generated explanations for a fixed LightGBM classifier. Each explanation combined the five leading feature attributions with findings explicitly documented as absent.
 
-**Organizer evaluation.** The submitted system scored [0.8091 with 98.50% coverage](#organizer-held-out-test-result). The earlier 50-case development score of 0.826 informed selection. Comprehension measured a reader model’s answers. The competition did not measure patient understanding or clinical utility.
+The organizers’ automated evaluation gave the submission a [composite score of 0.8091 with 98.50% coverage](#organizer-held-out-test-result). An earlier score of 0.826 on 50 development cases informed selection. The comprehension metric measures a reader model’s answers. Patient understanding and clinical utility were outside the evaluation.
 
-**What the lexical metric picks up.** In a [paired experiment on 600 constructed development notes](docs/methodology_and_ablations.md#paired-separator-check), replacing spaces with double hyphens in one part of each note changed a correlation from 0.3126 to 0.7403 across 20,000 sampled pairs. The effect persisted over all 179,700 pairs. Pairs share cases, and the words convey the same information.
+[Representation experiments](#from-error-analysis-to-the-final-representation) · [Sensitivity to punctuation](docs/methodology_and_ablations.md#paired-separator-check) · [Check the scores](experiments/check_scores.py)
 
 ## Overview
 
@@ -127,9 +127,9 @@ The following synthetic screen combined the compact absence channel with extra a
 | Sensitivity | 0.677 |
 | Composite | 0.880 |
 
-These synthetic screens were used to study information representation. They were not treated as substitutes for real-generator validation.
+The Qwen development run without additional anchors scored 0.624 for sensitivity. Its difference from the synthetic 0.677 combines changes in rendering, anchors and generation.
 
-The Qwen development run without additional anchors scored 0.624 for sensitivity. Its difference from the synthetic 0.677 combines changes in rendering, anchors and generation. In a separate [paired check on 600 constructed development notes](docs/methodology_and_ablations.md#paired-separator-check), changing only separators moved the lexical correlation from 0.3126 to 0.7403. This change measures lexical overlap. Readability and reader comprehension require separate tests.
+A separate [paired check on 600 constructed development notes](docs/methodology_and_ablations.md#paired-separator-check) kept the words fixed and replaced spaces with double hyphens in the list of absent findings. Across 20,000 sampled pairs, the rank correlation between TF–IDF cosine distance and Jaccard distance between feature sets rose from 0.3126 to 0.7403. The pattern persisted across all 179,700 pairs. Pairs share cases. This comparison shows how formatting affects the lexical metric and cannot explain a change in the official composite.
 
 ---
 
@@ -213,7 +213,7 @@ This educational project explains a classifier’s output. It has no independent
 ## Author
 
 **Miao Chen**  
-B.S. Statistics, Minor in Mathematics
+Statistics undergraduate, Mathematics minor
 
 University of Illinois Urbana-Champaign
 
