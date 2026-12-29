@@ -6,6 +6,8 @@ Developed for **CognifyChallenge 2026**, a multidisciplinary AI competition host
 
 ---
 
+**Organizer-held-out result** · Composite **0.8091** with **0.9850** coverage. The 50-case development composite of 0.826 informed model and prompt selection. The organizer evaluation provides the separate test of the submitted configuration.
+
 ## Overview
 
 The underlying model was a LightGBM classifier for dementia screening. Rather than retraining or replacing the classifier, this project focused on a different question:
@@ -37,14 +39,14 @@ It needed to be:
 
 - **grounded** in evidence actually present in the patient record,
 - **faithful** to the fitted model's feature attributions,
-- sufficiently informative for an independent reader to understand the case, and
+- informative enough for the evaluation reader model to answer case questions, and
 - different across patients in ways that reflected differences in the model's underlying evidence.
 
 The official evaluation combined these objectives as:
 
 **Composite = Grounding × (0.20 × Faithfulness + 0.60 × Comprehension + 0.20 × Sensitivity)**
 
-This created a genuine multi-objective design problem.
+Comprehension measures a reader model's improvement in question answering when it receives the explanation instead of no explanation. The reader does not see the underlying record. This automated task carries weight 0.60 inside the parentheses. Human understanding was not measured.
 
 For example, adding more patient information could improve reader comprehension while simultaneously introducing lexical variation that reduced sensitivity. The goal was therefore not simply to produce longer or more fluent explanations, but to determine **which information should be transmitted and how it should be represented**.
 
@@ -82,7 +84,7 @@ Qwen2.5-7B-Instruct
 Evidence-grounded explanation
 ```
 
-The submitted configuration is available at:
+The archived submission contains two worked examples. The organizer FAQ describes the challenge patients as synthetic cases modeled on a real cohort. The complete case and question files are excluded. The archived examples illustrate the prompt format. The challenge description alone does not establish permission to reuse the examples.
 
 [`configs/final_submission.yaml`](configs/final_submission.yaml)
 
@@ -149,9 +151,9 @@ A structured state representation reached a synthetic composite of approximately
 
 A more compact representation was then tested in which explicit absent findings were transmitted as a hyphen-connected sequence while the original attribution explanation remained unchanged.
 
-One synthetic screen of the compact representation reached approximately:
+The following synthetic screen combined the compact absence channel with extra anchors for the top drivers. The submitted prompt omitted those extra anchors.
 
-| Metric | Compact representation screen |
+| Metric | Synthetic compact representation with extra anchors |
 |---|---:|
 | Grounding | 1.000 |
 | Faithfulness | 0.969 |
@@ -161,7 +163,7 @@ One synthetic screen of the compact representation reached approximately:
 
 These synthetic screens were used to study information representation. They were not treated as substitutes for real-generator validation.
 
-The final solution retained the simpler compact absence channel without the additional structured components that made earlier variants more difficult to generate reliably.
+The real Qwen development run without extra anchors scored **0.624** on sensitivity. The 0.677 above comes from a different representation and generation process. Their difference cannot isolate a tokenizer effect. Joining terms can change lexical overlap and make the note harder to read.
 
 ---
 
@@ -242,7 +244,7 @@ The similarity between the final development benchmark and organizer-held-out ev
 
 Grounding, faithfulness, and sensitivity remained close to their development values, while comprehension showed a moderate decline.
 
-The relatively small overall shift provided external evidence that the selected representation was not narrowly specific to the development benchmark.
+The development set was used for selection. Resampling those cases would not remove that selection effect. Aggregate test scores alone cannot support a paired case-level interval or identify the reason for every uncovered case.
 
 ---
 

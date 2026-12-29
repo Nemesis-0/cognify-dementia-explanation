@@ -11,7 +11,7 @@ The objective was not to improve the underlying classifier or diagnose patients.
 - comprehension by a reader who sees only the generated explanation, and
 - sensitivity of explanations to differences in model evidence.
 
-Development followed a development-only model-selection workflow. Model, prompt, few-shot, and representation decisions were made using development data rather than competition test outcomes. Development subsets were frozen before targeted comparisons; once a subset had been inspected or used to guide design, it was treated as development data rather than as an untouched validation set.
+Model, prompt, few-shot, and representation decisions were made using development data rather than competition test outcomes. Development subsets were frozen before targeted comparisons; once a subset had been inspected or used to guide design, it was treated as development data rather than as an untouched validation set.
 
 The final system used Qwen2.5-7B-Instruct with 4-bit inference, two few-shot examples, and five model attributions per case.
 
@@ -46,7 +46,7 @@ Each component measured a different failure mode:
 
 - **Grounding** checked whether named drivers and quoted values were supported by the patient record. Because grounding acted as a multiplicative factor, unsupported evidence could substantially reduce the overall score.
 - **Faithfulness** measured agreement between the generated explanation and the model's highest-ranked feature attributions, including driver identity and direction.
-- **Comprehension** measured whether an independent reader, given only the generated note, could correctly answer questions about the patient's model explanation and record-supported evidence.
+- **Comprehension** measures the gain in answers by an automated reader model given the generated explanation relative to a no-explanation baseline. The underlying case is hidden from that reader. The score does not measure patient comprehension.
 - **Sensitivity** measured whether differences between explanations across patients tracked differences in the underlying model evidence.
 
 This multi-objective structure created an important methodological constraint: transmitting more patient information could improve comprehension while simultaneously introducing lexical variation that reduced sensitivity.
@@ -222,6 +222,8 @@ A synthetic screen with additional top-driver anchors achieved approximately:
 | Composite | 0.880 |
 
 Additional experiments suggested that the extra top-driver anchors were not necessary for most of the improvement. Removing them reduced complexity and decreased the risk of corrupting exact field names.
+
+The 0.677 sensitivity estimate belongs to the anchored synthetic screen. The final Qwen run used no extra anchors and obtained 0.624 in development. Estimating a punctuation effect would require paired notes differing only in separators and the same official scorer. Hyphenation can affect both lexical overlap and readability.
 
 The final design therefore retained only:
 

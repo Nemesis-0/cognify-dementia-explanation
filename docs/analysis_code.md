@@ -46,6 +46,8 @@ Outputs are printed diagnostics. The scripts do not generate a final submission 
 
 The original final submission configuration is [`configs/final_submission.yaml`](../configs/final_submission.yaml). Inference and organizer scoring depended on the separate, unmodified competition harness. Neither the original underlying classifier nor the official runner is claimed as an author-created implementation in this repository.
 
+The two lexical probes use a local regular expression that can keep hyphenated letter sequences together. This describes the probes, not an independently verified implementation of the organizer's tokenizer. The competition brief (p. 2) describes reader-model scoring. The organizer FAQ (p. 5) describes the synthetic cohort. Neither statement resolves rights for reuse of individual examples.
+
 ## Byte-level source provenance
 
 The following file sizes and SHA-256 hashes describe the **unmodified scripts** extracted from the original project backup; this release changes only surrounding navigation/documentation, not their contents.
@@ -57,4 +59,4 @@ The following file sizes and SHA-256 hashes describe the **unmodified scripts** 
 | `absence_architecture_probe.py` | 6134 | `fb811cd4d2fcadb4951cc1a77ddeb8b3d437c6bb83515429fa6a4cf1a4e7752e` |
 | `absence_official_frontier_dedup.py` | 7995 | `01e49a10ec439e08e455c32953b514041be0022752323a6f25ad5d79659b9ed2` |
 
-**Scientific scope:** This project analyzes explanations of a competition-provided dementia-screening classifier, not diagnoses. Findings are not intended for clinical use. The repo publishes no original cohort cases or question records.
+**Scientific scope:** This project analyzes explanations of a competition-provided dementia-screening classifier, not diagnoses. Findings are not intended for clinical use. The complete development cohort and question files are excluded. The archived submission YAML includes two few-shot examples.
