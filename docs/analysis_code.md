@@ -24,7 +24,7 @@ experiments/devkit/cases/questions_dev.json
 
 These data files are **not in this public repository**, and no downloader or synthetic substitute is provided. Do **not** supply any competition held-out test file. The scripts do not support `--help` or CLI parameters; the relative paths are part of the preserved originals.
 
-The standard-library-only scripts are `comprehension_coverage.py` and `absence_compression.py`. The other two additionally import `numpy` and `scipy` (`scipy.stats.spearmanr`). The exact original development environment was not frozen in this public repository; dependencies are documented without pretending a tested pinned environment exists.
+The standard-library-only scripts are `comprehension_coverage.py` and `absence_compression.py`. The other two additionally import `numpy` and `scipy` (`scipy.stats.spearmanr`). The original development environment was not archived. Dependencies are listed without pinned versions.
 
 *Only in an authorized local DEV workspace with the input files present*, commands from the repo root would be:
 
