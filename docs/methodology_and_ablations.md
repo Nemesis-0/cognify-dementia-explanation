@@ -349,7 +349,7 @@ The largest improvement came from identifying a specific failure mode — omitte
 
 Several offline transformations achieved higher synthetic scores than the final system but required operations that the constrained generator could not reliably perform.
 
-I evaluated whether the required generator could produce usable notes within the competition's memory and output limits.
+Generation tests checked whether the required model could produce usable notes within the competition's memory and output limits.
 
 ### 5. A compact prompt was easier to run under the competition limits
 

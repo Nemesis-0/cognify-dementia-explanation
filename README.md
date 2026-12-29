@@ -2,7 +2,7 @@
 
 Can a short explanation tell a reader which findings were explicitly absent without confusing them with findings the record never mentioned?
 
-For **CognifyChallenge 2026** at the University of Illinois Urbana-Champaign, I used Qwen2.5-7B-Instruct to explain a fixed LightGBM classifier. Each note combined the five leading feature attributions with a short list of documented absences.
+The **CognifyChallenge 2026** submission at the University of Illinois Urbana-Champaign used Qwen2.5-7B-Instruct to explain predictions from a fixed LightGBM classifier. Each note combined the five leading feature attributions with a short list of documented absences.
 
 **Organizer evaluation.** The submitted system scored [0.8091 with 98.50% coverage](#organizer-held-out-test-result). The earlier 50-case development score of 0.826 informed selection. Comprehension measured a reader model’s answers. The competition did not measure patient understanding or clinical utility.
 
@@ -73,7 +73,7 @@ The scored prompt used two worked examples. Both case identifiers match the orga
 
 ## Validation Strategy
 
-I selected the base model, examples, prompt and representation on development cases. I compared alternatives on the same cases when possible, then tested whether the generator could reliably produce the intended representation under the competition limits. Reusing cases for error analysis makes these results exploratory.
+Development cases guided the choice of base model, examples, prompt and representation. Comparisons used the same cases whenever possible. Generation tests then checked whether the model could reliably produce the intended format within the competition limits. Reuse of cases for error analysis makes these results exploratory.
 
 ## From Error Analysis to the Final Representation
 
@@ -148,11 +148,11 @@ The final architecture was evaluated using actual Qwen2.5-7B generation on a 50-
 
 All **50/50 cases produced usable outputs**.
 
-On the development cases the automated comprehension component increased from 0.758 to 0.844. I froze the two-example prompt and model for the submission.
+The automated comprehension score rose from 0.758 to 0.844 on the development cases. The model and two-example prompt were frozen before submission.
 
 ## Base-Model Stress Test
 
-With the same prompt and no model-specific tuning, Qwen3-8B treated unrecorded or present findings as absent in at least five of eight selected stress cases. One output also contradicted a driver. I kept Qwen2.5 for submission. Eight selected cases cannot establish a general ranking of the two models.
+With the same prompt and no model-specific tuning, Qwen3-8B treated unrecorded or present findings as absent in at least five of eight selected stress cases. One output also contradicted a driver. The final submission retained Qwen2.5. Eight selected cases cannot establish a general ranking of the two models.
 
 ## Organizer-Held-Out Test Result
 
